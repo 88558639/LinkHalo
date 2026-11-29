@@ -1,9 +1,13 @@
 # LinkHalo
 
+<p align="center"><img src="launcher-preview.png" width="96" alt="LinkHalo Logo"></p>
+
+<p align="center"><strong>无线 ADB 常驻 · ColorOS 17</strong></p>
+
 **LSPosed 模块**：开机首次解锁后自动开启无线 ADB，并在状态页查看地址、切换模式、手动复制、检查更新。
 
 - 包名：`io.github.linkhalo`
-- 当前版本：**2.0.0**
+- 当前版本：**2.0.2**
 - 目标环境：一加 15 / ColorOS 17（Android 17）＋ LSPosed ≥ 2.1.0（libxposed API 102）
 - 许可：MIT，前身为 WirelessAdb，基于 [shirenran/WirelessAdb-LSPosed](https://github.com/shirenran/WirelessAdb-LSPosed) 修改
 
