@@ -1,6 +1,6 @@
 # LinkHalo
 
-<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="LinkHalo Logo"></p>
+<p align="center"><img src="docs/icon.png" width="96" alt="LinkHalo Logo"></p>
 
 <p align="center"><strong>无线 ADB 常驻 · ColorOS 17</strong></p>
 
