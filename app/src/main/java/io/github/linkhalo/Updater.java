@@ -28,6 +28,8 @@ import java.util.Locale;
  */
 public final class Updater {
     private static final String TAG = "LinkHalo";
+    /** 仅在没有官方 digest 时使用的廉价结构校验阈值。 */
+    private static final long MIN_APK_BYTES = 100_000L;
     private static final String OWNER = "88558639";
     private static final String REPO = "LinkHalo";
 
@@ -403,22 +405,50 @@ public final class Updater {
         boolean haveDigest = info.sha256 != null && !info.sha256.isEmpty();
         for (String mirror : MIRRORS) {
             if (cancelled) return false;
-            // 拿不到官方校验值时第三方镜像不可信，只走直连 GitHub（TLS 到 github.com）。
-            if (!haveDigest && !mirror.isEmpty()) continue;
             String url = mirror.isEmpty() ? info.apkUrl : mirror + info.apkUrl;
+            String source = mirror.isEmpty() ? "direct" : mirror;
             Log.i(TAG, "update download try: " + url);
             if (downloadSingle(url, outFile, cb)) {
-                if (!haveDigest) return true;
+                if (!haveDigest) {
+                    // GitHub 只对较新的 asset 给出 digest，API 降级路径（302 + atom）拿不到。
+                    // 没有校验值就禁掉镜像，会让国内直连直接失败；改为结构校验 + 明确告警。
+                    if (looksLikeApk(outFile)) {
+                        Log.w(TAG, "downloaded from " + source
+                                + " without a GitHub digest; integrity unverified");
+                        return true;
+                    }
+                    Log.w(TAG, "discarding " + source
+                            + ": response is not an APK (and no digest to verify)");
+                    outFile.delete();
+                    if (cancelled) return false;
+                    continue;
+                }
                 String actual = sha256OfFile(outFile);
                 if (actual != null && actual.equalsIgnoreCase(info.sha256)) return true;
                 // 镜像投递了篡改/损坏的包：丢弃后换下一个源重试。
-                Log.w(TAG, "sha256 mismatch from " + (mirror.isEmpty() ? "direct" : mirror)
+                Log.w(TAG, "sha256 mismatch from " + source
                         + ": expected=" + info.sha256 + " actual=" + actual);
                 outFile.delete();
             }
             if (cancelled) return false;
         }
         return false;
+    }
+
+    /** 仅在没有官方 digest 时使用的廉价结构校验：必须是一个真的 APK（zip 魔数 + 最小体积）。 */
+    private static boolean looksLikeApk(File file) {
+        if (file == null || !file.isFile() || file.length() < MIN_APK_BYTES) return false;
+        java.io.InputStream in = null;
+        try {
+            in = new java.io.FileInputStream(file);
+            byte[] magic = new byte[4];
+            if (in.read(magic) != 4) return false;
+            return magic[0] == 0x50 && magic[1] == 0x4B && magic[2] == 0x03 && magic[3] == 0x04;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (in != null) try { in.close(); } catch (Exception ignored) { }
+        }
     }
 
     private static boolean downloadSingle(String url, File outFile, ProgressCallback cb) {
