@@ -48,6 +48,8 @@ public final class LinkHaloHook extends XposedModule {
     private static final String ACTION_SET_MODE = "io.github.linkhalo.SET_MODE";
     private static final String ACTION_APPLY = "io.github.linkhalo.APPLY";
     private static final String ACTION_SET_ENABLED = "io.github.linkhalo.SET_ENABLED";
+    /** 与 AndroidManifest 中声明的 signature 权限一致：只有同签名应用能发命令广播。 */
+    private static final String COMMAND_PERMISSION = "io.github.linkhalo.permission.COMMAND";
     private static final String LOG_RECEIVER = "io.github.linkhalo.LogReceiver";
     private static final String MODULE_PACKAGE = "io.github.linkhalo";
     private static final String WETYPE_PACKAGE = "com.tencent.wetype";
@@ -328,8 +330,8 @@ public final class LinkHaloHook extends XposedModule {
             filter.addAction(ACTION_SET_MODE);
             filter.addAction(ACTION_APPLY);
             filter.addAction(ACTION_SET_ENABLED);
-            systemContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-            logLine("命令接收器就绪（复制 / 切换模式 / 立即应用 / 总开关）");
+            systemContext.registerReceiver(receiver, filter, COMMAND_PERMISSION, null, Context.RECEIVER_EXPORTED);
+            logLine("命令接收器就绪（签名权限保护：复制 / 切换模式 / 立即应用 / 总开关）");
         } catch (Throwable t) {
             logLine("命令接收器注册失败：" + shortError(t));
         }

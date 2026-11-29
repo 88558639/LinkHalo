@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 命令广播（开关 / 切模式 / 立即应用 / 复制地址）只允许同签名应用发送，
+         防止任意第三方应用越过总开关直接开启无线 ADB。 -->
+    <permission
+        android:name="io.github.linkhalo.permission.COMMAND"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="io.github.linkhalo.permission.COMMAND" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application

@@ -705,7 +705,11 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
-            "2.0.0  项目更名为 LinkHalo：包名改为 io.github.linkhalo，应用名与仓库同步更名。"
+            "2.0.1  安全修复：命令广播（总开关/切模式/立即应用/复制地址）加签名级权限保护，"
+                    + "第三方应用无法再越过开关私自开启无线 ADB\n\n"
+                    + "2.0.1  更新下载完成后校验官方 sha256，不一致自动丢弃并换源重试；"
+                    + "无校验值时不再走第三方镜像，只直连 GitHub\n\n"
+                    + "2.0.0  项目更名为 LinkHalo：包名改为 io.github.linkhalo，应用名与仓库同步更名。"
                     + "因包名变更，需先卸载旧版「无线ADB」再安装；开关/模式等设置沿用原有 Global 键，状态不丢\n\n"
                     + "1.2.33  检查更新提速：API 被限流时改走 gh-proxy 代理同一 API，说明与校验值一并返回，"
                     + "不再抓 atom、不再探测已废弃的 .sha256；镜像 ghproxy.net→gh.llkk.cc，超时 15s→8s\n\n"

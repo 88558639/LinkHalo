@@ -9,8 +9,8 @@ android {
         applicationId = "io.github.linkhalo"
         minSdk = 28
         targetSdk = 36
-        versionCode = 57
-        versionName = "2.0.0"
+        versionCode = 58
+        versionName = "2.0.1"
     }
 
     buildTypes {

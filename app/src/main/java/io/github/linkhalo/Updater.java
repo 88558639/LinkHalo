@@ -400,11 +400,22 @@ public final class Updater {
         cancelled = false;
         File parent = outFile.getParentFile();
         if (parent != null) parent.mkdirs();
+        boolean haveDigest = info.sha256 != null && !info.sha256.isEmpty();
         for (String mirror : MIRRORS) {
             if (cancelled) return false;
+            // 拿不到官方校验值时第三方镜像不可信，只走直连 GitHub（TLS 到 github.com）。
+            if (!haveDigest && !mirror.isEmpty()) continue;
             String url = mirror.isEmpty() ? info.apkUrl : mirror + info.apkUrl;
             Log.i(TAG, "update download try: " + url);
-            if (downloadSingle(url, outFile, cb)) return true;
+            if (downloadSingle(url, outFile, cb)) {
+                if (!haveDigest) return true;
+                String actual = sha256OfFile(outFile);
+                if (actual != null && actual.equalsIgnoreCase(info.sha256)) return true;
+                // 镜像投递了篡改/损坏的包：丢弃后换下一个源重试。
+                Log.w(TAG, "sha256 mismatch from " + (mirror.isEmpty() ? "direct" : mirror)
+                        + ": expected=" + info.sha256 + " actual=" + actual);
+                outFile.delete();
+            }
             if (cancelled) return false;
         }
         return false;
