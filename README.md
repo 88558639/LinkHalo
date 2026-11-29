@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/icon.png" width="96" alt="LinkHalo Logo"></p>
 
-<p align="center"><strong>无线 ADB 常驻 · ColorOS 17</strong></p>
+<p align="center"><strong>无线 ADB 常驻</strong></p>
 
 **LSPosed 模块**：开机首次解锁后自动开启无线 ADB，并在状态页查看地址、切换模式、手动复制、检查更新。
 
