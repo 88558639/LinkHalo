@@ -460,9 +460,11 @@ public final class StatusActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 Runnable finish = () -> {
                     if (manual) setCheckingUi(false);
+                    // 自动检查保持静默：只有手动点按钮才弹窗 / 提示。
+                    if (!manual) return;
                     if (info != null) {
                         showUpdateDialog(info);
-                    } else if (manual) {
+                    } else {
                         String err = Updater.getLastError();
                         Toast.makeText(this, err != null ? "检查失败：" + err : "已是最新版本",
                                 Toast.LENGTH_SHORT).show();
@@ -705,7 +707,8 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
-            "2.0.2  更新下载：拿不到官方 sha256 时不再禁用镜像，改为校验下载物确实是 APK"
+            "2.0.3  启动时静默检查更新：自动检查不再弹窗，仅在手动点「检查更新」时显示结果\n\n"
+                    + "2.0.2  更新下载：拿不到官方 sha256 时不再禁用镜像，改为校验下载物确实是 APK"
                     + "（防止代理返回网页错误页），并在日志中标注未校验\n\n"
                     + "2.0.1  安全修复：命令广播（总开关/切模式/立即应用/复制地址）加签名级权限保护，"
                     + "第三方应用无法再越过开关私自开启无线 ADB\n\n"
