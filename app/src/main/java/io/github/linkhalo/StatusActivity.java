@@ -709,7 +709,6 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
-            "2.0.5  更新日志改成了更直白的写法\n\n"
                     + "2.0.4  更新弹窗内容不再显示 SHA-256\n\n"
                     + "2.0.3  打开 App 时后台自动静默检查更新，不会弹窗\n\n"
                     + "2.0.2  缺少官方 SHA-256 时，镜像下载依然可用\n\n"
