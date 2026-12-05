@@ -697,6 +697,8 @@ public final class StatusActivity extends Activity {
                     .replaceFirst("^>\\s*", "")
                     .trim();
             if (s.isEmpty()) continue;
+            // 发布说明尾部带 "SHA-256：`…`" 校验值，那是给下载者核对用的，不进弹窗正文。
+            if (s.matches("(?i).*sha-?256.*[0-9a-f]{32,}.*")) continue;
             if (sb.length() > 0) sb.append('\n');
             sb.append(s);
         }
@@ -707,7 +709,8 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
-            "2.0.3  启动时静默检查更新：自动检查不再弹窗，仅在手动点「检查更新」时显示结果\n\n"
+            "2.0.4  更新弹窗正文去掉发布说明末尾的 SHA-256 校验值\n\n"
+                    + "2.0.3  启动时静默检查更新：自动检查不再弹窗，仅在手动点「检查更新」时显示结果\n\n"
                     + "2.0.2  更新下载：拿不到官方 sha256 时不再禁用镜像，改为校验下载物确实是 APK"
                     + "（防止代理返回网页错误页），并在日志中标注未校验\n\n"
                     + "2.0.1  安全修复：命令广播（总开关/切模式/立即应用/复制地址）加签名级权限保护，"
