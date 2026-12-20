@@ -100,6 +100,9 @@ public final class StatusActivity extends Activity {
         refreshAll(null);
         // 从系统安装器返回时 onResume 触发：此时安装已完成，正好清理缓存里的更新包。
         cleanupUpdateCache();
+        // 每次回到前台都静默检查一次更新：不弹窗，只有手动点按钮才提示。
+        runCheck(false);
+        android.util.Log.i("LinkHalo", "onResume: silent check requested");
     }
 
     /**
@@ -183,11 +186,6 @@ public final class StatusActivity extends Activity {
 
         findViewById(R.id.btn_changelog).setOnClickListener(v -> showChangelog());
         findViewById(R.id.btn_check_update).setOnClickListener(v -> runCheck(true));
-        // 自动检查：上下午各一次，静默进行（有新版本才提示）。
-        if (Updater.shouldAutoCheck(this)) {
-            Updater.markAutoChecked(this);
-            runCheck(false);
-        }
     }
 
     private void switchMode(String mode) {
@@ -448,6 +446,7 @@ public final class StatusActivity extends Activity {
 
     /** 检查更新：后台线程查 GitHub Releases，主线程弹结果。 */
     private void runCheck(final boolean manual) {
+        android.util.Log.i("LinkHalo", "runCheck manual=" + manual + " checking=" + checkingUpdate);
         if (checkingUpdate) return;
         checkingUpdate = true;
         final long startedAt = System.currentTimeMillis();
@@ -709,6 +708,7 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
+            "2.0.5  每次打开都在后台静默检查一次更新，不弹窗；顺手修了线上版本比本机旧时误报更新\n\n"
                     + "2.0.4  更新弹窗内容不再显示 SHA-256\n\n"
                     + "2.0.3  打开 App 时后台自动静默检查更新，不会弹窗\n\n"
                     + "2.0.2  缺少官方 SHA-256 时，镜像下载依然可用\n\n"

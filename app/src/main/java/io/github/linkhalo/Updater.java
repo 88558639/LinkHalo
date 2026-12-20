@@ -16,9 +16,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 /**
@@ -84,11 +81,16 @@ public final class Updater {
      */
     public static UpdateInfo check(Context context) {
         UpdateInfo latest = fetchLatest();
-        if (latest == null) return null;
+        if (latest == null) {
+            Log.i(TAG, "update check failed: " + lastError);
+            return null;
+        }
         String installed = installedVersion(context);
         boolean newerByVersion = versionKey(latest.version) > versionKey(installed);
+        // 重新出包只在「版本号相同」时才算更新；线上比本机旧时不能反过来提示降级。
+        boolean sameVersion = versionKey(latest.version) == versionKey(installed);
         boolean sameVersionDifferentApk = false;
-        if (!newerByVersion && latest.sha256 != null && !latest.sha256.isEmpty()) {
+        if (sameVersion && latest.sha256 != null && !latest.sha256.isEmpty()) {
             String localSha = installedApkSha256(context);
             sameVersionDifferentApk = localSha != null
                     && !localSha.equalsIgnoreCase(latest.sha256);
@@ -512,21 +514,6 @@ public final class Updater {
         Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
         intent.setData(Uri.parse("package:" + context.getPackageName()));
         context.startActivity(intent);
-    }
-
-    /** Auto-check limited to once per half-day (am/pm). */
-    public static boolean shouldAutoCheck(Context context) {
-        android.content.SharedPreferences p = context.getSharedPreferences("update", Context.MODE_PRIVATE);
-        String today = new SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(new Date());
-        String slot = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "am" : "pm";
-        return !today.equals(p.getString("date", "")) || !slot.equals(p.getString("slot", ""));
-    }
-
-    public static void markAutoChecked(Context context) {
-        android.content.SharedPreferences p = context.getSharedPreferences("update", Context.MODE_PRIVATE);
-        String today = new SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(new Date());
-        String slot = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "am" : "pm";
-        p.edit().putString("date", today).putString("slot", slot).apply();
     }
 
     private static String installedVersion(Context context) {
