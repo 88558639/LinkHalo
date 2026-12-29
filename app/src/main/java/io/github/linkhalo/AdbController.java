@@ -58,7 +58,10 @@ final class AdbController {
 
     boolean tcpPortReady(int expected) {
         int prop = SysReflect.getSystemPropertyInt(PROP_TCP_PORT, -1);
-        return prop > 0 && (expected <= 0 || prop == expected);
+        if (!(prop > 0 && (expected <= 0 || prop == expected))) return false;
+        // 属性只代表“想监听”，不代表 adbd 还活着、端口真的在监听：
+        // 锁屏/解锁、USB 功能重配都可能让系统停掉 adbd，而属性仍是 5555。
+        return isAdbdRunning() && isPortListening(prop);
     }
 
     /**

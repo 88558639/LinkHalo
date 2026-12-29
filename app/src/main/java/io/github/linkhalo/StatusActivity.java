@@ -708,7 +708,8 @@ public final class StatusActivity extends Activity {
     }
 
     private static final String CHANGELOG =
-            "2.0.5  每次打开都在后台静默检查一次更新，不弹窗；顺手修了线上版本比本机旧时误报更新\n\n"
+            "2.0.6  熄屏或锁屏后无线 ADB 断了，现在会自动恢复，不用再点总开关\n\n"
+                    + "2.0.5  每次打开都在后台静默检查一次更新，不弹窗；顺手修了线上版本比本机旧时误报更新\n\n"
                     + "2.0.4  更新弹窗内容不再显示 SHA-256\n\n"
                     + "2.0.3  打开 App 时后台自动静默检查更新，不会弹窗\n\n"
                     + "2.0.2  缺少官方 SHA-256 时，镜像下载依然可用\n\n"

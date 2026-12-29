@@ -57,6 +57,7 @@ public final class LinkHaloHook extends XposedModule {
     private static final long WIFI_RESTORE_DELAY_MS = 2_500L;
     private static final long ADDRESS_POLL_INTERVAL_MS = 2_500L;
     private static final int ADDRESS_POLL_MAX = 12;
+    private static final long TCP_WATCHDOG_INTERVAL_MS = 5_000L;
 
     private static LinkHaloHook instance;
     private static final List<HookHandle> hookHandles = new ArrayList<>();
@@ -514,6 +515,32 @@ public final class LinkHaloHook extends XposedModule {
         registerAdbWifiObserver();
         registerWifiCallback();
         registerScreenOnReceiver();
+        startTcpWatchdog();
+    }
+
+    /**
+     * TCP 模式守护：端口属性是 5555 不代表 adbd 还在跑。锁屏/解锁或系统重配 USB 功能会停掉
+     * adbd，而属性保持不变；这里定时核对 adbd 与端口，发现停了就按现有路径重新拉起。
+     */
+    private static void startTcpWatchdog() {
+        if (handler == null) return;
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (userUnlocked && isEnabled() && AdbModeConfig.MODE_TCP.equals(cachedMode)
+                            && !isTcpPortReady(cachedTcpPort)) {
+                        logLine("TCP 守护：adbd 或端口未就绪（adbd="
+                                + SysReflect.getSystemProperty("init.svc.adbd", "?")
+                                + "），尝试恢复");
+                        enableAdb("TCP 守护", false);
+                    }
+                } catch (Throwable t) {
+                    logLine("TCP 守护异常：" + shortError(t));
+                }
+                handler.postDelayed(this, TCP_WATCHDOG_INTERVAL_MS);
+            }
+        }, TCP_WATCHDOG_INTERVAL_MS);
     }
 
     private static void registerAdbWifiObserver() {
